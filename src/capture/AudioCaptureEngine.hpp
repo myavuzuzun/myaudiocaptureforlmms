@@ -246,7 +246,7 @@ public:
     }
 
     bool startRecording(CaptureBackend backend, const std::wstring& deviceId,
-                        ChannelMode channelMode, DurationCap cap) {
+                        ChannelMode channelMode, DurationCap cap, bool rawMode = true) {
         stopRecording();
 
         {
@@ -263,8 +263,8 @@ public:
         stopRequested.store(false, std::memory_order_release);
         recording.store(true, std::memory_order_release);
 
-        worker = std::thread([this, backend, deviceId, channelMode, cap]() {
-            runCaptureThread(backend, deviceId, channelMode, cap);
+        worker = std::thread([this, backend, deviceId, channelMode, cap, rawMode]() {
+            runCaptureThread(backend, deviceId, channelMode, cap, rawMode);
         });
         return true;
     }
@@ -360,16 +360,16 @@ private:
     }
 
     void runCaptureThread(CaptureBackend backend, const std::wstring& deviceId,
-                          ChannelMode channelMode, DurationCap cap) {
+                          ChannelMode channelMode, DurationCap cap, bool rawMode) {
 #if defined(_WIN32)
         SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
         if (backend == CaptureBackend::MME_WAVEIN) {
             runMmeCapture(deviceId, channelMode, cap);
         } else {
-            runWasapiCapture(backend == CaptureBackend::WASAPI_LOOPBACK, deviceId, channelMode, cap);
+            runWasapiCapture(backend == CaptureBackend::WASAPI_LOOPBACK, deviceId, channelMode, cap, rawMode);
         }
 #else
-        (void)backend; (void)deviceId; (void)channelMode; (void)cap;
+        (void)backend; (void)deviceId; (void)channelMode; (void)cap; (void)rawMode;
         recording.store(false, std::memory_order_release);
 #endif
     }
@@ -469,7 +469,7 @@ private:
     }
 
     void runWasapiCapture(bool loopback, const std::wstring& deviceId,
-                          ChannelMode channelMode, DurationCap cap) {
+                          ChannelMode channelMode, DurationCap cap, bool rawMode) {
         HRESULT hrCom = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
         bool didComInit = (hrCom == S_OK || hrCom == S_FALSE);
 
@@ -481,6 +481,9 @@ private:
         };
         static const IID iidIAudioClient = {
             0x1cb9ad4c, 0xdbfa, 0x4c32, { 0xb1, 0x78, 0xc2, 0xf5, 0x68, 0xa7, 0x03, 0xb2 }
+        };
+        static const IID iidIAudioClient2 = {
+            0x726778cd, 0xf60a, 0x4eda, { 0x82, 0xde, 0xe4, 0x76, 0x10, 0xcd, 0x78, 0xaa }
         };
         static const IID iidIAudioCaptureClient = {
             0xc8adbd64, 0xe71e, 0x48a0, { 0xa4, 0xde, 0x18, 0x5c, 0x39, 0x5c, 0xd3, 0x17 }
@@ -539,6 +542,24 @@ private:
             return;
         }
 
+        // Request RAW capture to bypass Windows speech/noise suppression on instruments
+        bool rawRequested = (!loopback && rawMode);
+        auto trySetRaw = [&](bool enable) {
+            IAudioClient2* pClient2 = nullptr;
+            if (SUCCEEDED(pClient->QueryInterface(iidIAudioClient2, reinterpret_cast<void**>(&pClient2))) && pClient2) {
+                AudioClientProperties props{};
+                props.cbSize = sizeof(AudioClientProperties);
+                props.bIsOffload = FALSE;
+                props.eCategory = AudioCategory_Media;
+                props.Options = enable ? AUDCLNT_STREAMOPTIONS_RAW : AUDCLNT_STREAMOPTIONS_NONE;
+                pClient2->SetClientProperties(&props);
+                pClient2->Release();
+            }
+        };
+        if (rawRequested) {
+            trySetRaw(true);
+        }
+
         hr = pClient->GetMixFormat(&pwfx);
         if (FAILED(hr) || !pwfx) {
             setError(L"GetMixFormat failed");
@@ -555,6 +576,14 @@ private:
         DWORD streamFlags = loopback ? AUDCLNT_STREAMFLAGS_LOOPBACK : AUDCLNT_STREAMFLAGS_EVENTCALLBACK;
         REFERENCE_TIME hnsRequestedDuration = loopback ? 200000 : std::max<REFERENCE_TIME>(defPeriod, 100000);
         hr = pClient->Initialize(AUDCLNT_SHAREMODE_SHARED, streamFlags, hnsRequestedDuration, 0, pwfx, nullptr);
+        if (FAILED(hr) && rawRequested) {
+            // Device may reject RAW mode; re-activate cleanly without RAW
+            pClient->Release();
+            pClient = nullptr;
+            if (SUCCEEDED(pDevice->Activate(iidIAudioClient, CLSCTX_ALL, nullptr, reinterpret_cast<void**>(&pClient))) && pClient) {
+                hr = pClient->Initialize(AUDCLNT_SHAREMODE_SHARED, streamFlags, hnsRequestedDuration, 0, pwfx, nullptr);
+            }
+        }
         if (FAILED(hr) && useEventCallback) {
             useEventCallback = false;
             hr = pClient->Initialize(AUDCLNT_SHAREMODE_SHARED, 0, 200000, 0, pwfx, nullptr);

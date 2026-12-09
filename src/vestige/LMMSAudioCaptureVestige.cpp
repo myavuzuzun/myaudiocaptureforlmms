@@ -206,7 +206,7 @@ public:
             case effGetParamName:
                 if (ptr) {
                     const char* names[LMAC::NUM_PARAMS] = {
-                        "Gain", "PlayMode", "GateMode", "Loop", "TrimStart", "TrimEnd"
+                        "Gain", "PlayMode", "GateMode", "Loop", "TrimStart", "TrimEnd", "HPF"
                     };
                     const char* nm = (index >= 0 && index < LMAC::NUM_PARAMS) ? names[index] : "";
                     std::snprintf(static_cast<char*>(ptr), 32, "%s", nm);
@@ -226,7 +226,7 @@ public:
                             break;
                         case LMAC::PARAM_GATE_MODE:
                             std::snprintf(dst, 32, "%s",
-                                          engine.getGateMode() == LMAC::GateMode::ONE_SHOT ? "1-Shot" : "Gate");
+                                          engine.getGateMode() == LMAC::GateMode::ONE_SHOT ? "1-Shot" : "Hold");
                             break;
                         case LMAC::PARAM_LOOP:
                             std::snprintf(dst, 32, "%s", engine.getLoop() ? "On" : "Off");
@@ -236,6 +236,9 @@ public:
                             break;
                         case LMAC::PARAM_TRIM_END:
                             std::snprintf(dst, 32, "%.1f%%", engine.getParameter(LMAC::PARAM_TRIM_END) * 100.0f);
+                            break;
+                        case LMAC::PARAM_HPF:
+                            std::snprintf(dst, 32, "%s", engine.getHpf() ? "On" : "Off");
                             break;
                         default:
                             dst[0] = '\0';

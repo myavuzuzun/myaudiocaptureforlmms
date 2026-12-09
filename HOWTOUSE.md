@@ -18,18 +18,20 @@
 From left to right across the top bar:
 
 1. **`REC` / `STOP`:** Starts or stops recording. While recording, the timer shows elapsed time and the stereo meter displays live input levels.
-2. **Backend Button (`WASAPI IN` / `LOOPBACK` / `WAVEIN`):** Click to cycle capture modes:
+2. **`ARM` (Note-Duration Punch Recording):** Arms recording so it starts automatically when **A4** is pressed and stops when **A4** is released (ideal for recording guitar/vocals to an exact MIDI note length in LMMS).
+3. **Backend Button (`WASAPI IN` / `LOOPBACK` / `WAVEIN`):** Click to cycle capture modes:
    - **`WASAPI IN`:** Microphones, line-in, headsets, USB/PCIe audio interfaces, or virtual cables.
    - **`LOOPBACK`:** Records whatever audio is currently playing through your speakers, headphones, or DAC (browsers, media players, other apps).
    - **`WAVEIN`:** Legacy Windows MME input fallback.
-3. **Device Selector (`< Default >`):**
+4. **`RAW` Toggle (on `WASAPI IN`):** Requests Windows WASAPI RAW mode to bypass speech/noise-suppression DSP so sustained instruments like guitar amps aren't muted by laptop mic filters.
+5. **Device Selector (`< Default >`):**
    - Click `<` or `>` to step through available devices for the selected backend.
    - Click the device name in the middle to refresh the device list (useful if you plug in a USB mic or sound card after opening the plugin).
-4. **Channel Mode (`CH: ST` / `CH: MO` / `CH: L` / `R`):**
+6. **Channel Mode (`CH: ST` / `CH: MO` / `CH: L` / `R`):**
    - **`CH: ST`:** Stereo recording.
    - **`CH: MO`:** Mixes Left + Right into centered mono.
    - **`CH: L` / `CH: R`:** Records only Input 1 (Left) or Input 2 (Right) centered to both ears. *Tip: use `CH: L` or `CH: R` if you plug a single mic or guitar into a 2-channel audio interface.*
-5. **Duration Cap (`CAP: 1M` / `3M` / `5M` / `10M` / `INF`):**
+7. **Duration Cap (`CAP: 1M` / `3M` / `5M` / `10M` / `INF`):**
    - Sets the maximum recording length (default `5M`). Recording stops automatically when the cap is reached, or select `CAP: INF` for unlimited length.
 
 ---
@@ -48,6 +50,7 @@ From left to right across the top bar:
 ### Edit Toolbar
 Most edits apply to your **highlighted selection** if one is active, or to the **trimmed region** if nothing is selected:
 
+- **`AUTO`:** Automatically snaps the start and end trim handles to the non-silent audio (non-destructive).
 - **`TRIM`:** Permanently crops the audio to your selection (or to the trim handles if nothing is selected).
 - **`DEL`:** Deletes the highlighted selection with a tiny splice crossfade.
 - **`SIL`:** Silences the selection (or trimmed region) with smooth edges.
@@ -75,10 +78,11 @@ Most edits apply to your **highlighted selection** if one is active, or to the *
 - **`RESTART` / `CONTINUE`:**
   - **`RESTART`:** Starts from the beginning (start trim handle) every time **A4** is pressed.
   - **`CONTINUE`:** Resumes from where playback last paused. Combine with **A#4** to reset the loop point whenever you want.
-- **`GATE` / `1-SHOT`:**
-  - **`GATE`:** Plays while **A4** is held down and stops on Note Off.
+- **`HOLD` / `1-SHOT`:**
+  - **`HOLD`:** Plays only for the duration **A4** is held down and stops on Note Off.
   - **`1-SHOT`:** Plays the full trimmed clip on **A4** Note On and ignores Note Off.
 - **`LOOP`:** Loops continuously between the start and end trim handles.
+- **`HPF`:** Enables an 80 Hz high-pass filter on playback to clean up mic/amp low-end rumble.
 - **`GAIN` Slider:** Adjusts output volume from `-24.0 dB` to `+24.0 dB` (double-click the slider to reset to `0.0 dB`).
 
 ### Saving Your Work

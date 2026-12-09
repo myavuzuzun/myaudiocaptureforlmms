@@ -28,7 +28,7 @@ This document describes the internal architecture of `myaudiocaptureforlmms`, it
   - Live samples are appended into fixed `65,536`-frame stereo blocks instead of a single contiguous `std::vector`, avoiding vector-doubling `memcpy` stalls during long or unlimited (`INF`) recordings.
   - When recording stops, `flatten()` copies the chunks into contiguous `L`/`R` vectors once.
 - **Backends & Latency:**
-  - **WASAPI Input:** opens in Shared mode (`AUDCLNT_SHAREMODE_SHARED`) with `AUDCLNT_STREAMFLAGS_EVENTCALLBACK` and the device's default period (falling back to polling if a driver rejects event callbacks). Supports 32-bit IEEE Float and 16/24/32-bit PCM mix formats.
+  - **WASAPI Input:** opens in Shared mode (`AUDCLNT_SHAREMODE_SHARED`) with `AUDCLNT_STREAMFLAGS_EVENTCALLBACK` and the device's default period (falling back to polling if a driver rejects event callbacks). When `RAW` mode is enabled, it queries `IAudioClient2::SetClientProperties` with `AUDCLNT_STREAMOPTIONS_RAW` to bypass Windows speech/noise-suppression DSP (automatically retrying without RAW if a driver rejects it). Supports 32-bit IEEE Float and 16/24/32-bit PCM mix formats.
   - **WASAPI Loopback:** opens the target render endpoint with `AUDCLNT_STREAMFLAGS_LOOPBACK` and a 5 ms poll loop.
   - **MME WaveIn:** opens at 48 kHz 16-bit stereo with 4 queued `480`-frame (`10 ms`) `WAVEHDR` buffers and event wakeup.
 - **Channel Modes & Duration Caps:**
@@ -57,16 +57,18 @@ This document describes the internal architecture of `myaudiocaptureforlmms`, it
   - `process()` drains and sorts events by `deltaFrames` for sample-accurate triggering.
 - **Note & Mode Logic:**
   - **A4 (MIDI 69):**
-    - Note On sets `velocityGain = velocity / 127.0f` and starts playback with a `1.5 ms` anti-click attack ramp.
+    - When `ARM` is active, A4 Note On signals the UI timer to start recording (`armRecRequest = 1`) and A4 Note Off stops recording (`armRecRequest = 2`) and auto-disarms.
+    - During normal playback, Note On sets `velocityGain = velocity / 127.0f` and starts playback with a `1.5 ms` anti-click attack ramp.
     - In `RESTART` mode, `playhead` resets to `trimStart` on every A4 Note On.
-    - In `CONTINUE` mode, `playhead` resumes from its current position; Note Off in `GATE` mode triggers a `3.0 ms` release ramp and pauses while preserving `playhead`.
+    - In `CONTINUE` mode, `playhead` resumes from its current position; Note Off in `HOLD` mode triggers a `3.0 ms` release ramp and pauses while preserving `playhead`.
     - In `1-SHOT` mode, Note Off is ignored and the clip plays through `trimEnd`.
   - **A#4 (MIDI 70):**
     - Note On resets `playhead` back to `trimStart` (with a micro-ramp if currently playing).
   - All other notes are ignored; CC 120 / CC 123 stop playback cleanly.
-- **Resampling & Gain:**
+- **Resampling, HPF & Gain:**
   - When `clipSampleRate == hostSampleRate` and `playhead` is integer-aligned, `process()` reads `L`/`R` samples directly (1:1 fast path).
   - Otherwise, it uses 4-point Catmull-Rom cubic Hermite interpolation (`sampleCubic`) advancing at `clipSampleRate / hostSampleRate`.
+  - Optional 2nd-order Butterworth `80 Hz` stereo `HPF` (Direct Form II Transposed) filters out low-end rumble during playback.
   - Linear output gain is cached on `PARAM_GAIN` updates so `process()` never calls `std::pow`.
 
 ---
@@ -85,6 +87,6 @@ This document describes the internal architecture of `myaudiocaptureforlmms`, it
 - **WAV I/O (`src/dsp/WavIO.hpp`):**
   - Parses RIFF/WAVE chunks (`fmt `, `data`, skipping metadata chunks) for 16/24/32-bit PCM and 32-bit IEEE Float (mono, stereo, or multi-channel), and exports 16-bit PCM stereo WAVs.
 - **Project Chunk (`serializeChunk` / `deserializeChunk`):**
-  - Saves/restores parameters, capture settings, sample rate, trim points, and 16-bit PCM stereo audio (capped at `24 MB` raw PCM per chunk) with magic header `0x43414D4C` (`"LMAC"`).
+  - Saves/restores parameters (7 params including `HPF`), capture settings (including `RAW`), sample rate, trim points, and 16-bit PCM stereo audio (capped at `24 MB` raw PCM per chunk) with magic header `0x43414D4C` (`"LMAC"`, version 2 with v1 backward compatibility).
 - **VeSTige Interface (`src/vestige/LMMSAudioCaptureVestige.cpp`):**
   - Uses the open-source GPL `include/vestige/vestige.h` header, exporting `VSTPluginMain` and `main` as a 2-output synth (`effFlagsIsSynth | effFlagsHasEditor | effFlagsCanReplacing | effFlagsProgramChunks`).

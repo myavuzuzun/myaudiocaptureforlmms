@@ -41,6 +41,22 @@ static void testAudioClipEdits() {
         assert(std::abs(impSnap->audio->peaks[1].mx - 0.9f) < 1e-5f);
     }
 
+    // Auto-trim silence check
+    {
+        std::vector<float> sL(4800, 0.0f), sR(4800, 0.0f);
+        for (size_t i = 1000; i < 2000; ++i) {
+            sL[i] = 0.5f;
+            sR[i] = 0.5f;
+        }
+        AudioClip autoClip;
+        autoClip.setAudio(sL, sR, 48000, false);
+        assert(autoClip.autoTrimSilence(-40.0f, 5.0f));
+        auto as = autoClip.getSnapshot();
+        // 5ms at 48kHz = 240 samples pad -> [760, 2240]
+        assert(as->trimStart == 760);
+        assert(as->trimEnd == 2240);
+    }
+
     // Normalize
     clip.normalize(0, 1000, -0.5f);
     auto s2 = clip.getSnapshot();
@@ -189,9 +205,11 @@ static void testMidiA4AndModes() {
     eng.process(outL.data(), outR.data(), 400);
     assert(outL[350] > 0.1f);
 
-    // 5. Chunk serialize / deserialize
+    // 5. Chunk serialize / deserialize (v2 with HPF + rawMode)
     eng.setParameter(PARAM_GAIN, 0.75f);
     eng.setParameter(PARAM_LOOP, 1.0f);
+    eng.setParameter(PARAM_HPF, 1.0f);
+    eng.setRawMode(false);
     auto chunk = eng.serializeChunk();
     assert(!chunk.empty());
 
@@ -199,7 +217,34 @@ static void testMidiA4AndModes() {
     assert(eng2.deserializeChunk(chunk.data(), chunk.size()));
     assert(std::abs(eng2.getParameter(PARAM_GAIN) - 0.75f) < 1e-5f);
     assert(eng2.getLoop() == true);
+    assert(eng2.getHpf() == true);
+    assert(eng2.getRawMode() == false);
     assert(eng2.getClip().getSnapshot()->numFrames() == N);
+
+    // 6. ARM note-duration punch-recording trigger + auto-disarm
+    eng2.setRecordArmed(true);
+    assert(eng2.isRecordArmed());
+    eng2.queueMidiEvent(0, 0x90, 69, 100);
+    eng2.process(outL.data(), outR.data(), 64);
+    assert(eng2.pollArmRecordRequest() == 1);
+    assert(!eng2.isPlaying());
+    eng2.queueMidiEvent(0, 0x80, 69, 0);
+    eng2.process(outL.data(), outR.data(), 64);
+    assert(eng2.pollArmRecordRequest() == 2);
+    assert(!eng2.isRecordArmed());
+
+    // 7. 80 Hz HPF attenuates DC/sub-bass
+    {
+        CapturePluginEngine hpfEng;
+        hpfEng.setHostSampleRate(48000.0f);
+        std::vector<float> dcL(4800, 0.5f), dcR(4800, 0.5f);
+        hpfEng.getClip().setAudio(dcL, dcR, 48000, false);
+        hpfEng.setParameter(PARAM_HPF, 1.0f);
+        hpfEng.queueMidiEvent(0, 0x90, 69, 127);
+        std::vector<float> hOutL(2400), hOutR(2400);
+        hpfEng.process(hOutL.data(), hOutR.data(), 2400);
+        assert(std::abs(hOutL[2399]) < 0.05f);
+    }
 
     printf("[PASS] testMidiA4AndModes\n");
 }

@@ -161,6 +161,47 @@ public:
         publishLocked(next);
     }
 
+    // Non-destructive zero-copy auto-trim of leading/trailing silence
+    bool autoTrimSilence(float thresholdDb = -40.0f, float padMs = 5.0f) {
+        std::lock_guard<std::mutex> lock(mtx);
+        size_t n = currentSnap->numFrames();
+        if (n == 0) return false;
+        const float thresh = std::pow(10.0f, thresholdDb / 20.0f);
+        const auto& srcL = currentSnap->L();
+        const auto& srcR = currentSnap->R();
+
+        size_t first = n;
+        for (size_t i = 0; i < n; ++i) {
+            if (std::max(std::abs(srcL[i]), std::abs(srcR[i])) >= thresh) {
+                first = i;
+                break;
+            }
+        }
+        if (first >= n) return false;
+
+        size_t last = first;
+        for (size_t i = n; i-- > first;) {
+            if (std::max(std::abs(srcL[i]), std::abs(srcR[i])) >= thresh) {
+                last = i;
+                break;
+            }
+        }
+
+        size_t pad = static_cast<size_t>(static_cast<double>(currentSnap->sampleRate) * (padMs / 1000.0));
+        size_t s = (first > pad) ? (first - pad) : 0;
+        size_t e = std::min(n, last + 1 + pad);
+        if (e <= s) e = std::min(n, s + 1);
+
+        if (s == currentSnap->trimStart && e == currentSnap->trimEnd) return true;
+        auto next = std::make_shared<ClipSnapshot>();
+        next->audio = currentSnap->audio;
+        next->sampleRate = currentSnap->sampleRate;
+        next->trimStart = s;
+        next->trimEnd = e;
+        publishLocked(next);
+        return true;
+    }
+
     void cropToRange(size_t start, size_t end) {
         std::lock_guard<std::mutex> lock(mtx);
         size_t n = currentSnap->numFrames();

@@ -15,8 +15,8 @@ namespace LMAC {
 
 class CaptureUI {
 public:
-    static constexpr int UI_WIDTH = 640;
-    static constexpr int UI_HEIGHT = 360;
+    static constexpr int UI_WIDTH = 680;
+    static constexpr int UI_HEIGHT = 364;
 
     using ParamChangedCallback = void (*)(void* userData, int paramId, float value);
 
@@ -101,38 +101,41 @@ private:
     static constexpr float PAD_X = 12.0f;
 
     // Row 1: Top Capture Bar (y: 10..38)
-    static constexpr RectF R_REC       = { 12.0f, 10.0f, 52.0f, 28.0f };
-    static constexpr RectF R_TIME      = { 68.0f, 10.0f, 58.0f, 28.0f };
-    static constexpr RectF R_METER     = { 129.0f, 14.0f, 20.0f, 20.0f };
-    static constexpr RectF R_BACKEND   = { 155.0f, 10.0f, 78.0f, 28.0f };
-    static constexpr RectF R_DEV_PREV  = { 237.0f, 10.0f, 20.0f, 28.0f };
-    static constexpr RectF R_DEV_NAME  = { 257.0f, 10.0f, 208.0f, 28.0f };
-    static constexpr RectF R_DEV_NEXT  = { 465.0f, 10.0f, 20.0f, 28.0f };
-    static constexpr RectF R_CHAN      = { 491.0f, 10.0f, 66.0f, 28.0f };
-    static constexpr RectF R_CAP       = { 563.0f, 10.0f, 65.0f, 28.0f };
+    static constexpr RectF R_REC       = { 12.0f, 10.0f, 44.0f, 28.0f };
+    static constexpr RectF R_ARM       = { 59.0f, 10.0f, 38.0f, 28.0f };
+    static constexpr RectF R_TIME      = { 100.0f, 10.0f, 56.0f, 28.0f };
+    static constexpr RectF R_METER     = { 159.0f, 14.0f, 18.0f, 20.0f };
+    static constexpr RectF R_BACKEND   = { 181.0f, 10.0f, 72.0f, 28.0f };
+    static constexpr RectF R_RAW       = { 256.0f, 10.0f, 36.0f, 28.0f };
+    static constexpr RectF R_DEV_PREV  = { 296.0f, 10.0f, 18.0f, 28.0f };
+    static constexpr RectF R_DEV_NAME  = { 314.0f, 10.0f, 198.0f, 28.0f };
+    static constexpr RectF R_DEV_NEXT  = { 512.0f, 10.0f, 18.0f, 28.0f };
+    static constexpr RectF R_CHAN      = { 534.0f, 10.0f, 64.0f, 28.0f };
+    static constexpr RectF R_CAP       = { 602.0f, 10.0f, 66.0f, 28.0f };
 
     // Row 2: Waveform Card (y: 48..252)
-    static constexpr RectF R_WAVE_CARD = { 12.0f, 48.0f, 616.0f, 204.0f };
-    static constexpr RectF R_WAVE_AREA = { 16.0f, 54.0f, 608.0f, 174.0f };
+    static constexpr RectF R_WAVE_CARD = { 12.0f, 48.0f, 656.0f, 204.0f };
+    static constexpr RectF R_WAVE_AREA = { 16.0f, 54.0f, 648.0f, 174.0f };
     static constexpr RectF R_ZOOM_OUT  = { 16.0f, 232.0f, 22.0f, 16.0f };
     static constexpr RectF R_ZOOM_IN   = { 41.0f, 232.0f, 22.0f, 16.0f };
     static constexpr RectF R_ZOOM_FIT  = { 66.0f, 232.0f, 30.0f, 16.0f };
-    static constexpr RectF R_SCROLLBAR = { 102.0f, 235.0f, 522.0f, 10.0f };
+    static constexpr RectF R_SCROLLBAR = { 102.0f, 235.0f, 562.0f, 10.0f };
 
     // Row 3: Edit Toolbar (y: 262..290)
-    static constexpr int NUM_EDIT_BTNS = 13;
+    static constexpr int NUM_EDIT_BTNS = 14;
 
-    // Row 4: Bottom Playback & MIDI Bar (y: 304..346)
-    static constexpr RectF R_PLAY      = { 12.0f, 308.0f, 54.0f, 28.0f };
-    static constexpr RectF R_RST       = { 70.0f, 308.0f, 36.0f, 28.0f };
-    static constexpr RectF R_MODE_RST  = { 114.0f, 308.0f, 62.0f, 28.0f };
-    static constexpr RectF R_MODE_CONT = { 176.0f, 308.0f, 66.0f, 28.0f };
-    static constexpr RectF R_GATE      = { 250.0f, 308.0f, 44.0f, 28.0f };
-    static constexpr RectF R_ONESHOT   = { 294.0f, 308.0f, 54.0f, 28.0f };
-    static constexpr RectF R_LOOP      = { 356.0f, 308.0f, 46.0f, 28.0f };
-    static constexpr RectF R_GAIN_LBL  = { 410.0f, 300.0f, 218.0f, 16.0f };
-    static constexpr RectF R_GAIN_SLD  = { 410.0f, 318.0f, 218.0f, 18.0f };
-    static constexpr RectF R_MIDI_HINT = { 12.0f, 340.0f, 616.0f, 16.0f };
+    // Row 4: Bottom Playback & MIDI Bar (y: 304..358)
+    static constexpr RectF R_PLAY      = { 12.0f, 308.0f, 48.0f, 28.0f };
+    static constexpr RectF R_RST       = { 63.0f, 308.0f, 34.0f, 28.0f };
+    static constexpr RectF R_MODE_RST  = { 103.0f, 308.0f, 60.0f, 28.0f };
+    static constexpr RectF R_MODE_CONT = { 163.0f, 308.0f, 64.0f, 28.0f };
+    static constexpr RectF R_GATE      = { 233.0f, 308.0f, 44.0f, 28.0f };
+    static constexpr RectF R_ONESHOT   = { 277.0f, 308.0f, 54.0f, 28.0f };
+    static constexpr RectF R_LOOP      = { 337.0f, 308.0f, 44.0f, 28.0f };
+    static constexpr RectF R_HPF       = { 385.0f, 308.0f, 38.0f, 28.0f };
+    static constexpr RectF R_GAIN_LBL  = { 430.0f, 300.0f, 238.0f, 16.0f };
+    static constexpr RectF R_GAIN_SLD  = { 430.0f, 318.0f, 238.0f, 18.0f };
+    static constexpr RectF R_MIDI_HINT = { 12.0f, 342.0f, 656.0f, 16.0f };
 
     static HINSTANCE getModuleInstance() {
         HMODULE hMod = nullptr;
@@ -330,13 +333,19 @@ private:
         getActiveRange(s, e);
 
         switch (idx) {
-            case 0: // TRIM (crop to selection or trim handles)
+            case 0: // AUTO (auto-trim leading/trailing silence)
+                if (clip.autoTrimSilence()) {
+                    engine->syncTrimParamsFromClip();
+                    engine->resetCursor();
+                }
+                break;
+            case 1: // TRIM (crop to selection or trim handles)
                 clip.cropToRange(s, e);
                 selStart = selEnd = 0;
                 resetViewToClip();
                 engine->syncTrimParamsFromClip();
                 break;
-            case 1: // DEL
+            case 2: // DEL
                 if (e > s) {
                     clip.deleteRange(s, e);
                     selStart = selEnd = 0;
@@ -344,46 +353,46 @@ private:
                     engine->syncTrimParamsFromClip();
                 }
                 break;
-            case 2: // SILENCE
+            case 3: // SILENCE
                 clip.silenceRange(s, e);
                 break;
-            case 3: // FADE IN
+            case 4: // FADE IN
                 clip.fadeIn(s, e);
                 break;
-            case 4: // FADE OUT
+            case 5: // FADE OUT
                 clip.fadeOut(s, e);
                 break;
-            case 5: // NORM
+            case 6: // NORM
                 clip.normalize(s, e, -0.5f);
                 break;
-            case 6: // REV
+            case 7: // REV
                 clip.reverse(s, e);
                 break;
-            case 7: // DC
+            case 8: // DC
                 clip.removeDC(s, e);
                 break;
-            case 8: // UNDO
+            case 9: // UNDO
                 clip.undo();
                 selStart = selEnd = 0;
                 resetViewToClip();
                 engine->syncTrimParamsFromClip();
                 break;
-            case 9: // REDO
+            case 10: // REDO
                 clip.redo();
                 selStart = selEnd = 0;
                 resetViewToClip();
                 engine->syncTrimParamsFromClip();
                 break;
-            case 10: // CLR
+            case 11: // CLR
                 clip.clear();
                 selStart = selEnd = 0;
                 resetViewToClip();
                 engine->syncTrimParamsFromClip();
                 break;
-            case 11: // LOAD
+            case 12: // LOAD
                 openWavDialog();
                 break;
-            case 12: // SAVE
+            case 13: // SAVE
                 saveWavDialog();
                 break;
             default:
@@ -441,19 +450,34 @@ private:
     LRESULT handleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         switch (msg) {
             case WM_TIMER: {
-                if (engine) engine->reclaimRetiredSnapshots();
+                if (engine) {
+                    engine->reclaimRetiredSnapshots();
+                    int armReq = engine->pollArmRecordRequest();
+                    if (armReq == 1 && !engine->getCapture().isRecording()) {
+                        std::wstring devId = (deviceIndex < devices.size()) ? devices[deviceIndex].id : L"";
+                        engine->getCapture().startRecording(
+                            engine->getCaptureBackend(), devId,
+                            engine->getChannelMode(), engine->getDurationCap(),
+                            engine->getRawMode()
+                        );
+                    } else if (armReq == 2 && engine->getCapture().isRecording()) {
+                        engine->getCapture().stopRecording();
+                    }
+                }
                 bool rec = engine->getCapture().isRecording();
                 bool play = engine->isPlaying();
+                bool armed = engine->isRecordArmed();
                 auto snap = engine->getClip().getSnapshot();
                 bool verChanged = snap && (snap->version != lastClipVersion);
                 if (verChanged) {
                     syncViewIfClipReplaced();
                 }
-                if (rec || play || wasRecording || wasPlaying || verChanged) {
+                if (rec || play || armed || wasRecording || wasPlaying || wasArmed || verChanged) {
                     InvalidateRect(hwnd, nullptr, FALSE);
                 }
                 wasRecording = rec;
                 wasPlaying = play;
+                wasArmed = armed;
                 return 0;
             }
 
@@ -565,11 +589,11 @@ private:
     void onKeyDown(WPARAM key) {
         bool ctrl = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
         if (ctrl && (key == 'Z' || key == 'z')) {
-            executeEditButton(8); // UNDO
+            executeEditButton(9); // UNDO
         } else if (ctrl && (key == 'Y' || key == 'y')) {
-            executeEditButton(9); // REDO
+            executeEditButton(10); // REDO
         } else if (key == VK_DELETE) {
-            executeEditButton(1); // DEL
+            executeEditButton(2); // DEL
         } else if (key == VK_SPACE) {
             if (engine->isPlaying()) engine->stopPreview();
             else engine->startPreview();
@@ -591,12 +615,21 @@ private:
             auto& cap = engine->getCapture();
             if (cap.isRecording()) {
                 cap.stopRecording();
+                engine->setRecordArmed(false);
             } else {
                 std::wstring devId = (deviceIndex < devices.size()) ? devices[deviceIndex].id : L"";
                 cap.startRecording(engine->getCaptureBackend(), devId,
-                                   engine->getChannelMode(), engine->getDurationCap());
+                                   engine->getChannelMode(), engine->getDurationCap(),
+                                   engine->getRawMode());
             }
             InvalidateRect(hWnd, nullptr, FALSE);
+            return;
+        }
+        if (R_ARM.contains(mx, my)) {
+            if (!engine->getCapture().isRecording()) {
+                engine->setRecordArmed(!engine->isRecordArmed());
+                InvalidateRect(hWnd, nullptr, FALSE);
+            }
             return;
         }
         if (R_BACKEND.contains(mx, my)) {
@@ -604,6 +637,14 @@ private:
                 int next = (static_cast<int>(engine->getCaptureBackend()) + 1) % 3;
                 engine->setCaptureBackend(static_cast<CaptureBackend>(next));
                 refreshDevices(false);
+                InvalidateRect(hWnd, nullptr, FALSE);
+            }
+            return;
+        }
+        if (R_RAW.contains(mx, my)) {
+            if (!engine->getCapture().isRecording() &&
+                engine->getCaptureBackend() == CaptureBackend::WASAPI_INPUT) {
+                engine->setRawMode(!engine->getRawMode());
                 InvalidateRect(hWnd, nullptr, FALSE);
             }
             return;
@@ -744,6 +785,11 @@ private:
             InvalidateRect(hWnd, nullptr, FALSE);
             return;
         }
+        if (R_HPF.contains(mx, my)) {
+            notifyParam(PARAM_HPF, engine->getHpf() ? 0.0f : 1.0f);
+            InvalidateRect(hWnd, nullptr, FALSE);
+            return;
+        }
         if (R_GAIN_SLD.contains(mx, my)) {
             dragMode = DragMode::GAIN_SLIDER;
             SetCapture(hWnd);
@@ -868,9 +914,12 @@ private:
     void drawTopCaptureBar() {
         auto& cap = engine->getCapture();
         bool rec = cap.isRecording();
+        bool armed = engine->isRecordArmed();
 
         drawButton(R_REC, rec ? L"STOP" : L"REC", rec, true,
                    Fraudize::Colors::RecordRed, Fraudize::Colors::TextBright);
+        drawButton(R_ARM, L"ARM", armed, !rec,
+                   Fraudize::Colors::MeterAmber, Fraudize::Colors::ButtonActiveText);
 
         // Recording time readout
         double sec = rec ? cap.getRecordedSeconds() : 0.0;
@@ -907,11 +956,13 @@ private:
         drawBar(R_METER.x + 2.0f, 7.0f, pL);
         drawBar(R_METER.x + 11.0f, 7.0f, pR);
 
-        // Backend button
+        // Backend & RAW toggle
         const wchar_t* bLbl = L"WASAPI IN";
         if (engine->getCaptureBackend() == CaptureBackend::WASAPI_LOOPBACK) bLbl = L"LOOPBACK";
         else if (engine->getCaptureBackend() == CaptureBackend::MME_WAVEIN) bLbl = L"WAVEIN";
         drawButton(R_BACKEND, bLbl, false, !rec);
+        bool rawAvail = (!rec && engine->getCaptureBackend() == CaptureBackend::WASAPI_INPUT);
+        drawButton(R_RAW, L"RAW", engine->getRawMode() && engine->getCaptureBackend() == CaptureBackend::WASAPI_INPUT, rawAvail);
 
         // Device selector
         drawButton(R_DEV_PREV, L"<", false, !rec);
@@ -983,8 +1034,12 @@ private:
 
         if (n == 0) {
             std::wstring err = cap.getLastError();
-            const wchar_t* msg = err.empty() ? L"NO AUDIO  -  CLICK REC OR DROP WAV" : err.c_str();
-            pBrush->SetColor(err.empty() ? Fraudize::Colors::TextMuted.toD2D() : Fraudize::Colors::RecordRed.toD2D());
+            const wchar_t* msg = err.empty()
+                ? (engine->isRecordArmed() ? L"ARMED  -  WAITING FOR A4 NOTE" : L"NO AUDIO  -  CLICK REC OR DROP WAV")
+                : err.c_str();
+            Fraudize::D2DColor msgColor = !err.empty() ? Fraudize::Colors::RecordRed
+                : (engine->isRecordArmed() ? Fraudize::Colors::MeterAmber : Fraudize::Colors::TextMuted);
+            pBrush->SetColor(msgColor.toD2D());
             pRenderTarget->DrawText(msg, static_cast<UINT32>(wcslen(msg)), fmtSmall, R_WAVE_AREA.toD2D(), pBrush);
         } else {
             clampView(n);
@@ -1135,11 +1190,11 @@ private:
         bool canRedo = engine->getClip().canRedo();
 
         const wchar_t* labels[NUM_EDIT_BTNS] = {
-            L"TRIM", L"DEL", L"SIL", L"FADE IN", L"FADE OUT", L"NORM",
+            L"AUTO", L"TRIM", L"DEL", L"SIL", L"FADE IN", L"FADE OUT", L"NORM",
             L"REV", L"DC", L"UNDO", L"REDO", L"CLR", L"LOAD", L"SAVE"
         };
         bool enabled[NUM_EDIT_BTNS] = {
-            hasAudio, hasSel, hasAudio, hasAudio, hasAudio, hasAudio,
+            hasAudio, hasAudio, hasSel, hasAudio, hasAudio, hasAudio, hasAudio,
             hasAudio, hasAudio, canUndo, canRedo, hasAudio, !engine->getCapture().isRecording(), hasAudio
         };
 
@@ -1158,10 +1213,11 @@ private:
         drawButton(R_MODE_CONT, L"CONTINUE", cont);
 
         bool oneShot = (engine->getGateMode() == GateMode::ONE_SHOT);
-        drawButton(R_GATE, L"GATE", !oneShot);
+        drawButton(R_GATE, L"HOLD", !oneShot);
         drawButton(R_ONESHOT, L"1-SHOT", oneShot);
 
         drawButton(R_LOOP, L"LOOP", engine->getLoop());
+        drawButton(R_HPF, L"HPF", engine->getHpf());
 
         // Gain slider
         float db = engine->getGainDb();
@@ -1188,7 +1244,7 @@ private:
         pRenderTarget->FillEllipse(D2D1::Ellipse(D2D1::Point2F(knobX, trackY), 6.0f, 6.0f), pBrush);
 
         // Functional MIDI hint
-        const wchar_t* hint = L"MIDI:  A4 = PLAY   |   A#4 = RESET CURSOR";
+        const wchar_t* hint = L"MIDI:  A4 = PLAY (OR REC WHEN ARMED)   |   A#4 = RESET CURSOR";
         pBrush->SetColor(Fraudize::Colors::TextMuted.toD2D());
         pRenderTarget->DrawText(hint, static_cast<UINT32>(wcslen(hint)), fmtHint, R_MIDI_HINT.toD2D(), pBrush);
     }
@@ -1225,6 +1281,7 @@ private:
 
     bool wasRecording = false;
     bool wasPlaying = false;
+    bool wasArmed = false;
 
     size_t selStart = 0;
     size_t selEnd = 0;
